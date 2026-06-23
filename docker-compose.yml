@@ -1,0 +1,39 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: anupama-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: anupama_root
+      MYSQL_DATABASE: anupama_finance
+      MYSQL_USER: anupama_user
+      MYSQL_PASSWORD: anupama_password
+    ports:
+      - "3306:3306"
+    volumes:
+      - anupama_mysql_data:/var/lib/mysql
+      - ./database/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-panupama_root"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    container_name: anupama-phpmyadmin
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: anupama_root
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "8081:80"
+
+volumes:
+  anupama_mysql_data:
